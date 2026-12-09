@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="GINIR DIGITAL - Social Media Management and Digital Marketing Agency in Ginir, Ethiopia.">
+<title>GINIR DIGITAL | Create. Connect. Grow.</title>
+<style>
+:root {
+  --navy:#13255c;
+  --teal:#10a6a0;
+  --gold:#d6ad50;
+  --light:#f5f7fb;
+  --dark:#17213b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;color:var(--dark);line-height:1.6}
+header{background:white;padding:15px 7%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;box-shadow:0 2px 12px #00000010;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:800;color:var(--navy)}
+.logo span{color:var(--teal)}
+nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--navy);font-weight:600;font-size:14px}
+select{padding:9px;border:1px solid #ddd;border-radius:7px;background:white}
+.hero{background:linear-gradient(120deg,#13255c,#174d78);color:white;padding:95px 7%;text-align:center}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.15;margin-bottom:20px}
+.hero h1 span{color:#36d1c4}
+.hero p{max-width:700px;margin:0 auto 28px;color:#e4eaf5;font-size:18px}
+.btn{display:inline-block;padding:13px 25px;border-radius:7px;text-decoration:none;font-weight:bold;background:var(--teal);color:white}
+.btn.gold{background:var(--gold);color:var(--navy)}
+section{padding:70px 7%}
+.section-title{text-align:center;margin-bottom:38px}
+.section-title h2{font-size:32px;color:var(--navy);margin-bottom:8px}
+.section-title p{color:#69748a}
+.about{background:var(--light);text-align:center}
+.about p{max-width:800px;margin:auto;font-size:17px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.service{padding:27px;background:white;border:1px solid #e9edf4;border-radius:12px;box-shadow:0 5px 18px #1426530a}
+.service .symbol{font-size:30px;margin-bottom:12px}
+.service h3{color:var(--navy);margin-bottom:8px}
+.service p{color:#68738a;font-size:14px}
+.why{background:var(--light)}
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;text-align:center}
+.why-item{padding:20px;background:white;border-radius:10px}
+.contact{text-align:center}
+.contact p{margin:10px 0 22px}
+footer{background:var(--navy);color:#dce4f4;text-align:center;padding:25px}
+footer strong{color:var(--gold)}
+@media(max-width:600px){
+ header{justify-content:center}
+ nav{justify-content:center;gap:12px}
+ nav a{font-size:13px}
+ .hero{padding:70px 6%}
+ section{padding:55px 6%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GINIR <span>DIGITAL</span></div>
+  <nav>
+    <a href="#home" data-en="Home" data-am="መነሻ" data-or="Mana">Home</a>
+    <a href="#about" data-en="About" data-am="ስለ እኛ" data-or="Waa'ee Keenya">About</a>
+    <a href="#services" data-en="Services" data-am="አገልግሎቶች" data-or="Tajaajiloota">Services</a>
+    <a href="#contact" data-en="Contact" data-am="ያግኙን" data-or="Nu Qunnamaa">Contact</a>
+  </nav>
+  <select id="language" aria-label="Choose language">
+    <option value="en">English</option>
+    <option value="am">አማርኛ</option>
+    <option value="or">Afaan Oromoo</option>
+  </select>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <h1 data-en="Grow Your Business <span>Digitally</span>"
+      data-am="ንግድዎን በዲጂታል ያሳድጉ"
+      data-or="Daldala Keessan Dijitaalaan Guddisaa">
+    Grow Your Business <span>Digitally</span>
+  </h1>
+  <p data-en="We help businesses build their brand, connect with customers, and grow through creative digital marketing and social media management."
+     data-am="በፈጠራ የዲጂታል ማርኬቲንግና የሶሻል ሚዲያ አስተዳደር ንግድዎን እንዲያሳድጉ እንረዳዎታለን።"
+     data-or="Dijitaala gabaa fi bulchiinsa miidiyaa hawaasaatiin daldala keessan akka guddiftan isin gargaarra.">
+    We help businesses build their brand, connect with customers, and grow through creative digital marketing and social media management.
+  </p>
+  <a href="#services" class="btn gold" data-en="Explore Our Services" data-am="አገልግሎቶቻችንን ይመልከቱ" data-or="Tajaajiloota Keenya Ilaalaa">Explore Our Services</a>
+</section>
+
+<section class="about" id="about">
+  <div class="section-title">
+    <h2 data-en="Who We Are" data-am="ስለ እኛ" data-or="Nuti Eenyu?">Who We Are</h2>
+    <p data-en="Your digital growth partner" data-am="የዲጂታል እድገት አጋርዎ" data-or="Hiriyyaa guddina dijitaalaa keessanii">Your digital growth partner</p>
+  </div>
+  <p data-en="GINIR DIGITAL is a social media management and digital marketing agency based in Ginir, Ethiopia. We help businesses strengthen their online presence through creative content, professional designs, and strategic digital solutions."
+     data-am="GINIR DIGITAL በጊንር ኢትዮጵያ የሚገኝ የሶሻል ሚዲያ አስተዳደርና የዲጂታል ማርኬቲንግ ድርጅት ነው። በፈጠራ ይዘት፣ በፕሮፌሽናል ዲዛይንና በዲጂታል መፍትሄዎች የንግድ ድርጅቶችን የመስመር ላይ ተሳትፎ እናጠናክራለን።"
+     data-or="GINIR DIGITAL dhaabbata bulchiinsa miidiyaa hawaasaa fi gabaa dijitaalaa kan Ginir, Itoophiyaa keessatti argamuudha. Qabiyyee kalaqaa fi dizaayinii ogummaa qabuun daldaltoota gargaarra.">
+    GINIR DIGITAL is a social media management and digital marketing agency based in Ginir, Ethiopia.
+  </p>
+</section>
+
+<section id="services">
+  <div class="section-title">
+    <h2 data-en="Our Services" data-am="አገልግሎቶቻችን" data-or="Tajaajiloota Keenya">Our Services</h2>
+    <p data-en="Digital solutions to move your business forward" data-am="ንግድዎን ወደፊት የሚያራምዱ ዲጂታል መፍትሄዎች" data-or="Furmaata dijitaalaa daldala keessan guddisa">Digital solutions to move your business forward</p>
+  </div>
+  <div class="services">
+    <article class="service">
+      <div class="symbol">📱</div>
+      <h3 data-en="Social Media Management" data-am="የሶሻል ሚዲያ አስተዳደር" data-or="Bulchiinsa Miidiyaa Hawaasaa">Social Media Management</h3>
+      <p data-en="Planning, publishing, and managing your social media platforms." data-am="የሶሻል ሚዲያ ገጾችዎን ማቀድ፣ ማተምና ማስተዳደር።" data-or="Miidiyaa hawaasaa keessan karoorsuu fi bulchuu.">Planning, publishing, and managing your social media platforms.</p>
+    </article>
+    <article class="service">
+      <div class="symbol">🎨</div>
+      <h3 data-en="Graphic Design" data-am="ግራፊክ ዲዛይን" data-or="Dizaayinii Giraafiksii">Graphic Design</h3>
+      <p data-en="Creative posters, advertisements, and business designs." data-am="ፈጠራ የተሞላባቸው ፖስተሮች፣ ማስታወቂያዎችና የንግድ ዲዛይኖች።" data-or="Poostara, beeksisa fi dizaayinii daldalaa kalaqaa.">Creative posters, advertisements, and business designs.</p>
+    </article>
+    <article class="service">
+      <div class="symbol">🎬</div>
+      <h3 data-en="Video Production" data-am="የቪዲዮ ሥራ" data-or="Omisha Viidiyoo">Video Production</h3>
+      <p data-en="Short videos, Reels, and promotional content for your brand." data-am="አጫጭር ቪዲዮዎች፣ Reels እና የማስታወቂያ ይዘቶች።" data-or="Viidiyoo gabaabaa fi qabiyyee beeksisaa.">Short videos, Reels, and promotional content for your brand.</p>
+    </article>
+    <article class="service">
+      <div class="symbol">📈</div>
+      <h3 data-en="Digital Advertising" data-am="ዲጂታል ማስታወቂያ" data-or="Beeksisa Dijitaalaa">Digital Advertising</h3>
+      <p data-en="Digital campaigns designed to reach the right audience." data-am="ትክክለኛውን ደንበኛ ለመድረስ የተዘጋጁ የዲጂታል ማስታወቂያ ዘመቻዎች።" data-or="Duula beeksisaa dijitaalaa namoota sirrii bira gahuuf qophaa'e.">Digital campaigns designed to reach the right audience.</p>
+    </article>
+  </div>
+</section>
+
+<section class="why">
+  <div class="section-title">
+    <h2 data-en="Why Choose Us?" data-am="ለምን እኛን ይመርጣሉ?" data-or="Maaliif Nu Filattu?">Why Choose Us?</h2>
+  </div>
+  <div class="why-grid">
+    <div class="why-item">✨ <strong data-en="Creative Ideas" data-am="ፈጠራ ያላቸው ሀሳቦች" data-or="Yaada Kalaqaa">Creative Ideas</strong></div>
+    <div class="why-item">🎯 <strong data-en="Strategic Planning" data-am="ስትራቴጂካዊ እቅድ" data-or="Karoora Tarsiimoo">Strategic Planning</strong></div>
+    <div class="why-item">🤝 <strong data-en="Client Focus" data-am="የደንበኛ ቅድሚያ" data-or="Dursa Maamilaa">Client Focus</strong></div>
+    <div class="why-item">📊 <strong data-en="Growth Mindset" data-am="የእድገት አስተሳሰብ" data-or="Yaada Guddinaa">Growth Mindset</strong></div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="section-title">
+    <h2 data-en="Let's Grow Together" data-am="አብረን እናድግ" data-or="Waliin Haa Guddannu">Let's Grow Together</h2>
+    <p data-en="Ready to strengthen your digital presence?" data-am="የዲጂታል ተሳትፎዎን ለማጠናከር ዝግጁ ነዎት?" data-or="Argama dijitaalaa keessan cimsuuf qophii dhaa?">Ready to strengthen your digital presence?</p>
+  </div>
+  <p><strong>GINIR DIGITAL</strong> · Ginir, Ethiopia</p>
+  <a class="btn" href="mailto:" data-en="Contact Our Team" data-am="ቡድናችንን ያግኙ" data-or="Garee Keenya Qunnamaa">Contact Our Team</a>
+</section>
+</main>
+
+<footer>
+  <p><strong>GINIR DIGITAL</strong></p>
+  <p>CREATE. CONNECT. GROW.</p>
+  <p>© <span id="year"></span> GINIR DIGITAL. All rights reserved.</p>
+</footer>
+
+<script>
+const languagePicker = document.getElementById("language");
+
+function changeLanguage(lang) {
+  document.querySelectorAll("[data-" + lang + "]").forEach(element => {
+    element.innerHTML = element.getAttribute("data-" + lang);
+  });
+  document.documentElement.lang = lang;
+}
+
+languagePicker.addEventListener("change", event => {
+  changeLanguage(event.target.value);
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
