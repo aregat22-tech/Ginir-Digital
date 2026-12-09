@@ -178,19 +178,44 @@ th{color:var(--navy)}
 let clients=[],projects=[],contents=[],finances=[];
 
 function login(){
- const u=document.getElementById('username').value;
- const p=document.getElementById('password').value;
- if(u==='admin' && p==='ginir2026'){
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('dashboard').classList.remove('hidden');
-  refresh();
- }else{
-  document.getElementById('error').textContent='Demo login: admin / ginir2026';
+ async function login(){
+ const email = document.getElementById('username').value;
+ const password = document.getElementById('password').value;
+
+ const {data, error} = await supabaseClient.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error){
+  document.getElementById('error').textContent = 'Login failed: ' + error.message;
+  return;
  }
+
+ const {data: profile, error: profileError} = await supabaseClient
+  .from('profiles')
+  .select('role')
+  .eq('id', data.user.id)
+  .single();
+
+ if(profileError || profile.role !== 'admin'){
+  await supabaseClient.auth.signOut();
+  document.getElementById('error').textContent = 'Admin access denied.';
+  return;
+ }
+
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ refresh();
+}
 }
 function logout(){
+ async function logout(){
+ await supabaseClient.auth.signOut();
  document.getElementById('dashboard').classList.add('hidden');
  document.getElementById('login').classList.remove('hidden');
+}
+ 
 }
 function showPage(id,btn){
  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
