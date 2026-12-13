@@ -136,7 +136,7 @@ const SUPABASE_KEY = 'sb_publishable_tJ_SIqU9AOg-DrIah0EfNA_lx50NsYG';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let clients=[],projects=[],tasks=[],contents=[],finances=[];
 
-function showDashboard(){
+async function showDashboard(){
  document.getElementById('login').classList.add('hidden');
  document.getElementById('dashboard').classList.remove('hidden');
  document.getElementById('error').textContent='';
