@@ -22,6 +22,23 @@
 <h1>Team Management</h1>
 <div class="panel"><h3>Add Team Member</h3><form onsubmit="addTeamMember(event)"><div class="formgrid"><div><label>Full Name *</label><input id="teamName" required></div><div><label>Email</label><input id="teamEmail" type="email"></div><div><label>Phone</label><input id="teamPhone"></div><div><label>Position / Role</label><input id="teamPosition" placeholder="Designer, Manager..."></div></div><button type="submit">Add Member</button><p id="teamError" class="error"></p></form></div>
 <div class="panel"><h3>Team Members</h3><p id="teamCount">Total Members: 0</p><div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Position</th><th>Status</th><th>Action</th></tr></thead><tbody id="teamRows"></tbody></table></div></div>
+<div class="panel">
+  <h3>Team Member Permissions</h3>
+  <label>Select Team Member</label>
+  <select id="permissionMember" onchange="loadPermissionEditor()">
+    <option value="">Select member</option>
+  </select>
+
+  <div id="permissionOptions" style="margin-top:15px">
+    <p class="note">Select a team member to manage permissions.</p>
+  </div>
+
+  <button onclick="saveMemberPermissions()">
+    Save Permissions
+  </button>
+  <p id="permissionMessage" class="status"></p>
+  <p id="permissionError" class="error"></p>
+</div
 </section>
 </main></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
