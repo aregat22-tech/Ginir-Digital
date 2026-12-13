@@ -102,7 +102,12 @@ async function loadTeam(){
       <td>${esc(m.email)}</td>
       <td>${esc(m.phone)}</td>
       <td>${esc(m.position || m.role)}</td>
-      <td>${esc(m.status)}</td>
+      <td>
+  <button onclick="toggleTeamStatus('${m.id}')">
+    ${m.status === 'active' ? 'Deactivate' : 'Activate'}
+  </button>
+  ${esc(m.status)}
+</td>
       <td>
         <button onclick="editTeamMember('${m.id}')">
   Edit
