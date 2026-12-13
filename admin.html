@@ -24,7 +24,7 @@ h1{color:var(--navy);margin-top:0}
 .card small{color:#778198}.card h2{color:var(--teal);font-size:28px;margin:8px 0}
 .panel{background:white;padding:20px;border-radius:11px;margin:18px 0;overflow-x:auto}
 input,textarea{width:100%;padding:11px;border:1px solid #dce1eb;border-radius:7px;margin:7px 0 13px;font:inherit}
-label{font-weight:bold;font-size:14px}
+label{font-weight:bold;font-size:14px;display:block;margin-top:7px}
 table{border-collapse:collapse;width:100%;min-width:500px}
 th,td{padding:12px;text-align:left;border-bottom:1px solid #e9edf4}
 th{color:var(--navy)} .hidden{display:none}
@@ -112,12 +112,19 @@ th{color:var(--navy)} .hidden{display:none}
 <div class="panel"><h3>Task List</h3><p id="taskLoadStatus" class="status"></p><div id="taskRows"></div></div>
 </section>
 <section id="calendar" class="hidden">
-<h1>Content Calendar</h1><div class="panel">
-<label>Content Title</label><input id="contentTitle">
+<h1>Content Calendar</h1>
+<div class="panel"><h3>Add Content</h3>
+<form id="contentForm" onsubmit="addContent(event)">
+<label>Client</label><select id="contentClient" required><option value="">Select a client</option></select>
+<label>Content Title</label><input id="contentTitle" required>
+<label>Platform</label><select id="platform" required><option value="">Select platform</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>Telegram</option><option>Other</option></select>
 <label>Publishing Date</label><input id="contentDate" type="date">
-<label>Platform</label><input id="platform" placeholder="Facebook / Instagram / TikTok">
-<button onclick="addContent()">Add Content</button><div id="contentRows"></div>
-</div></section>
+<label>Status</label><select id="contentStatus"><option value="planned">Planned</option><option value="in_progress">In Progress</option><option value="published">Published</option></select>
+<button id="saveContentButton" type="submit">Save Content</button>
+<p id="contentStatusMessage" class="status" role="status"></p>
+</form></div>
+<div class="panel"><h3>Content List</h3><p id="contentLoadStatus" class="status"></p><div id="contentRows"></div></div>
+</section>
 <section id="files" class="hidden"><h1>Files</h1><div class="panel"><p>Cloud file storage is not connected yet. Do not upload confidential client files here.</p></div></section>
 <section id="finance" class="hidden"><h1>Finance</h1><div class="panel">
 <label>Transaction Description</label><input id="financeName">
@@ -143,6 +150,7 @@ async function showDashboard(){
  refresh();
  await loadClients();
  await loadProjectsAndTasks();
+ await loadContent();
 }
 async function login(){
  const email=document.getElementById('username').value.trim();
@@ -161,7 +169,7 @@ async function login(){
    await supabaseClient.auth.signOut();
    throw new Error('This account does not have admin permission.');
   }
-  showDashboard();
+  await showDashboard();
  }catch(err){
   errorBox.textContent=err.message || 'Login failed. Please try again.';
  }finally{
@@ -178,7 +186,7 @@ async function restoreSession(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session)return;
  const {data:profile,error}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).single();
- if(!error && profile && profile.role==='admin') showDashboard();
+ if(!error && profile && profile.role==='admin') await showDashboard();
  else await supabaseClient.auth.signOut();
 }
 function showPage(id,btn){
@@ -188,197 +196,106 @@ function showPage(id,btn){
  btn.classList.add('active');
  if(id==='clients') loadClients();
  if(id==='projects') { loadClients(); loadProjectsAndTasks(); }
+ if(id==='calendar') { loadClients(); loadContent(); }
  refresh();
 }
 async function loadClients(){
  const status=document.getElementById('clientLoadStatus');
- status.className='status';
- status.textContent='Loading clients...';
+ status.className='status';status.textContent='Loading clients...';
  try{
-  const {data,error}=await supabaseClient.from('clients')
-   .select('id,name,business_name,phone,service_type')
-   .order('created_at',{ascending:false});
+  const {data,error}=await supabaseClient.from('clients').select('id,name,business_name,phone,service_type').order('created_at',{ascending:false});
   if(error) throw error;
-  clients=data||[];
-  renderClients();
-  status.textContent=clients.length ? '' : 'No clients yet. Add your first client when you get one.';
-  status.className='status status-ok';
-  updateClientCounts();
- }catch(err){
-  status.textContent='Could not load clients: '+(err.message||'Unknown error');
-  status.className='status status-error';
- }
+  clients=data||[];renderClients();status.textContent=clients.length?'':'No clients yet. Add your first client when you get one.';status.className='status status-ok';updateClientCounts();renderClientDropdowns();
+ }catch(err){status.textContent='Could not load clients: '+(err.message||'Unknown error');status.className='status status-error';}
+}
+function renderClientDropdowns(){
+ const options='<option value="">Select a client</option>'+clients.map(c=>`<option value="${escapeText(c.id)}">${escapeText(c.name)}${c.business_name?' — '+escapeText(c.business_name):''}</option>`).join('');
+ ['projectClient','contentClient'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const old=el.value;el.innerHTML=options;if(old)el.value=old;});
 }
 async function addClient(e){
- e.preventDefault();
- const status=document.getElementById('clientStatus');
- const button=document.getElementById('saveClientButton');
- const client={
-  name:document.getElementById('clientName').value.trim(),
-  business_name:document.getElementById('businessName').value.trim()||null,
-  phone:document.getElementById('phone').value.trim()||null,
-  service_type:document.getElementById('service').value.trim()||null
- };
+ e.preventDefault();const status=document.getElementById('clientStatus'),button=document.getElementById('saveClientButton');
+ const client={name:document.getElementById('clientName').value.trim(),business_name:document.getElementById('businessName').value.trim()||null,phone:document.getElementById('phone').value.trim()||null,service_type:document.getElementById('service').value.trim()||null};
  if(!client.name){status.textContent='Please enter the client name.';status.className='status status-error';return;}
  button.disabled=true;button.textContent='Saving...';
- status.textContent='';
- try{
-  const {error}=await supabaseClient.from('clients').insert(client);
-  if(error) throw error;
-  document.getElementById('clientForm').reset();
-  status.textContent='Client saved successfully.';
-  status.className='status status-ok';
-  await loadClients();
- }catch(err){
-  status.textContent='Could not save client: '+(err.message||'Unknown error');
-  status.className='status status-error';
- }finally{
-  button.disabled=false;button.textContent='Save Client';
- }
+ try{const {error}=await supabaseClient.from('clients').insert(client);if(error)throw error;document.getElementById('clientForm').reset();status.textContent='Client saved successfully.';status.className='status status-ok';await loadClients();}
+ catch(err){status.textContent='Could not save client: '+(err.message||'Unknown error');status.className='status status-error';}
+ finally{button.disabled=false;button.textContent='Save Client';}
 }
 function renderClients(){
- document.getElementById('clientRows').innerHTML=clients.map(c=>
-  `<tr><td>${escapeText(c.name)}</td><td>${escapeText(c.business_name||'')}</td><td>${escapeText(c.phone||'')}</td><td>${escapeText(c.service_type||'')}</td></tr>`
- ).join('');
+ document.getElementById('clientRows').innerHTML=clients.map(c=>`<tr><td>${escapeText(c.name)}</td><td>${escapeText(c.business_name||'')}</td><td>${escapeText(c.phone||'')}</td><td>${escapeText(c.service_type||'')}</td></tr>`).join('');
 }
-function updateClientCounts(){
- document.getElementById('clientCount').textContent=clients.length;
- document.getElementById('reportClients').textContent=clients.length;
-}
+function updateClientCounts(){document.getElementById('clientCount').textContent=clients.length;document.getElementById('reportClients').textContent=clients.length;}
 async function loadProjectsAndTasks(){
- const pStatus=document.getElementById('projectLoadStatus');
- const tStatus=document.getElementById('taskLoadStatus');
- pStatus.textContent='Loading projects...'; pStatus.className='status';
- tStatus.textContent='Loading tasks...'; tStatus.className='status';
- try{
-  const {data,error}=await supabaseClient.from('projects')
-   .select('id,clients,name,description,status').order('name');
-  if(error) throw error;
-  projects=data||[];
-  renderProjects();
-  pStatus.textContent=projects.length?'':'No projects yet.';
-  pStatus.className='status status-ok';
- }catch(err){
-  pStatus.textContent='Could not load projects: '+(err.message||'Unknown error');
-  pStatus.className='status status-error';
- }
- try{
-  const {data,error}=await supabaseClient.from('tasks')
-   .select('id,project_id,title,description,status,due_date,created_at')
-   .order('created_at',{ascending:false});
-  if(error) throw error;
-  tasks=data||[];
-  renderTasks();
-  tStatus.textContent=tasks.length?'':'No tasks yet.';
-  tStatus.className='status status-ok';
- }catch(err){
-  tStatus.textContent='Could not load tasks: '+(err.message||'Unknown error');
-  tStatus.className='status status-error';
- }
+ const pStatus=document.getElementById('projectLoadStatus'),tStatus=document.getElementById('taskLoadStatus');
+ pStatus.textContent='Loading projects...';pStatus.className='status';tStatus.textContent='Loading tasks...';tStatus.className='status';
+ try{const {data,error}=await supabaseClient.from('projects').select('id,clients,name,description,status').order('name');if(error)throw error;projects=data||[];renderProjects();pStatus.textContent=projects.length?'':'No projects yet.';pStatus.className='status status-ok';}
+ catch(err){pStatus.textContent='Could not load projects: '+(err.message||'Unknown error');pStatus.className='status status-error';}
+ try{const {data,error}=await supabaseClient.from('tasks').select('id,project_id,title,description,status,due_date,created_at').order('created_at',{ascending:false});if(error)throw error;tasks=data||[];renderTasks();tStatus.textContent=tasks.length?'':'No tasks yet.';tStatus.className='status status-ok';}
+ catch(err){tStatus.textContent='Could not load tasks: '+(err.message||'Unknown error');tStatus.className='status status-error';}
  updateProjectCounts();
 }
 function renderProjects(){
- const clientSelect=document.getElementById('projectClient');
- const selected=clientSelect.value;
- clientSelect.innerHTML='<option value="">Select a client</option>'+clients.map(c=>
-  `<option value="${escapeText(c.id)}">${escapeText(c.name)}${c.business_name?' — '+escapeText(c.business_name):''}</option>`
- ).join('');
- if(selected && clients.some(c=>String(c.id)===selected)) clientSelect.value=selected;
- document.getElementById('projectRows').innerHTML=projects.map(p=>{
-  const client=clients.find(c=>String(c.id)===String(p.clients));
-  return `<div class="panel"><strong>${escapeText(p.name)}</strong><p>Client: ${escapeText(client?client.name:'Client ID: '+p.clients)}</p><p>${escapeText(p.description||'')}</p><small>Status: ${escapeText(p.status||'')}</small></div>`;
- }).join('');
- const taskProject=document.getElementById('taskProject');
- const taskSelected=taskProject.value;
- taskProject.innerHTML='<option value="">Select a project</option>'+projects.map(p=>
-  `<option value="${escapeText(p.id)}">${escapeText(p.name)}</option>`
- ).join('');
- if(taskSelected && projects.some(p=>String(p.id)===taskSelected)) taskProject.value=taskSelected;
+ const clientSelect=document.getElementById('projectClient'),selected=clientSelect.value;
+ clientSelect.innerHTML='<option value="">Select a client</option>'+clients.map(c=>`<option value="${escapeText(c.id)}">${escapeText(c.name)}${c.business_name?' — '+escapeText(c.business_name):''}</option>`).join('');
+ if(selected&&clients.some(c=>String(c.id)===selected))clientSelect.value=selected;
+ document.getElementById('projectRows').innerHTML=projects.map(p=>{const client=clients.find(c=>String(c.id)===String(p.clients));return `<div class="panel"><strong>${escapeText(p.name)}</strong><p>Client: ${escapeText(client?client.name:'Client ID: '+p.clients)}</p><p>${escapeText(p.description||'')}</p><small>Status: ${escapeText(p.status||'')}</small></div>`;}).join('');
+ const taskProject=document.getElementById('taskProject'),taskSelected=taskProject.value;
+ taskProject.innerHTML='<option value="">Select a project</option>'+projects.map(p=>`<option value="${escapeText(p.id)}">${escapeText(p.name)}</option>`).join('');
+ if(taskSelected&&projects.some(p=>String(p.id)===taskSelected))taskProject.value=taskSelected;
 }
 function renderTasks(){
- document.getElementById('taskRows').innerHTML=tasks.map(t=>{
-  const project=projects.find(p=>String(p.id)===String(t.project_id));
-  return `<div class="panel"><strong>${escapeText(t.title)}</strong><p>Project: ${escapeText(project?project.name:'Project ID: '+t.project_id)}</p><p>${escapeText(t.description||'')}</p><small>Status: ${escapeText(t.status||'')} | Due: ${escapeText(t.due_date||'Not set')}</small></div>`;
- }).join('');
+ document.getElementById('taskRows').innerHTML=tasks.map(t=>{const project=projects.find(p=>String(p.id)===String(t.project_id));return `<div class="panel"><strong>${escapeText(t.title)}</strong><p>Project: ${escapeText(project?project.name:'Project ID: '+t.project_id)}</p><p>${escapeText(t.description||'')}</p><small>Status: ${escapeText(t.status||'')} | Due: ${escapeText(t.due_date||'Not set')}</small></div>`;}).join('');
 }
 async function addProject(e){
- e.preventDefault();
- const status=document.getElementById('projectStatusMessage');
- const button=document.getElementById('saveProjectButton');
- const project={
-  clients:document.getElementById('projectClient').value,
-  name:document.getElementById('projectName').value.trim(),
-  description:document.getElementById('projectDescription').value.trim()||null,
-  status:document.getElementById('projectStatus').value
- };
+ e.preventDefault();const status=document.getElementById('projectStatusMessage'),button=document.getElementById('saveProjectButton');
+ const project={clients:document.getElementById('projectClient').value,name:document.getElementById('projectName').value.trim(),description:document.getElementById('projectDescription').value.trim()||null,status:document.getElementById('projectStatus').value};
  if(!project.clients){status.textContent='Please select a client first.';status.className='status status-error';return;}
  button.disabled=true;button.textContent='Saving...';
- try{
-  const {error}=await supabaseClient.from('projects').insert(project);
-  if(error) throw error;
-  document.getElementById('projectForm').reset();
-  status.textContent='Project saved successfully.';status.className='status status-ok';
-  await loadProjectsAndTasks();
- }catch(err){
-  status.textContent='Could not save project: '+(err.message||'Unknown error');status.className='status status-error';
- }finally{button.disabled=false;button.textContent='Save Project';}
+ try{const {error}=await supabaseClient.from('projects').insert(project);if(error)throw error;document.getElementById('projectForm').reset();status.textContent='Project saved successfully.';status.className='status status-ok';await loadProjectsAndTasks();}
+ catch(err){status.textContent='Could not save project: '+(err.message||'Unknown error');status.className='status status-error';}
+ finally{button.disabled=false;button.textContent='Save Project';}
 }
 async function addTask(e){
- e.preventDefault();
- const status=document.getElementById('taskStatusMessage');
- const button=document.getElementById('saveTaskButton');
- const task={
-  project_id:document.getElementById('taskProject').value,
-  title:document.getElementById('taskTitle').value.trim(),
-  description:document.getElementById('taskDescription').value.trim()||null,
-  status:document.getElementById('taskStatus').value,
-  due_date:document.getElementById('taskDueDate').value||null
- };
+ e.preventDefault();const status=document.getElementById('taskStatusMessage'),button=document.getElementById('saveTaskButton');
+ const task={project_id:document.getElementById('taskProject').value,title:document.getElementById('taskTitle').value.trim(),description:document.getElementById('taskDescription').value.trim()||null,status:document.getElementById('taskStatus').value,due_date:document.getElementById('taskDueDate').value||null};
  if(!task.project_id){status.textContent='Please select a project first.';status.className='status status-error';return;}
  button.disabled=true;button.textContent='Saving...';
+ try{const {error}=await supabaseClient.from('tasks').insert(task);if(error)throw error;document.getElementById('taskForm').reset();status.textContent='Task saved successfully.';status.className='status status-ok';await loadProjectsAndTasks();}
+ catch(err){status.textContent='Could not save task: '+(err.message||'Unknown error');status.className='status status-error';}
+ finally{button.disabled=false;button.textContent='Save Task';}
+}
+function updateProjectCounts(){document.getElementById('projectCount').textContent=projects.length;document.getElementById('reportProjects').textContent=projects.length;}
+
+async function loadContent(){
+ const status=document.getElementById('contentLoadStatus');status.textContent='Loading content...';status.className='status';
  try{
-  const {error}=await supabaseClient.from('tasks').insert(task);
-  if(error) throw error;
-  document.getElementById('taskForm').reset();
-  status.textContent='Task saved successfully.';status.className='status status-ok';
-  await loadProjectsAndTasks();
- }catch(err){
-  status.textContent='Could not save task: '+(err.message||'Unknown error');status.className='status status-error';
- }finally{button.disabled=false;button.textContent='Save Task';}
+  const {data,error}=await supabaseClient.from('content_calendar').select('id,client_id,title,platform,publish_date,status,created_at').order('publish_date',{ascending:true});
+  if(error)throw error;
+  contents=data||[];renderContent();
+  status.textContent=contents.length?'':'No content scheduled yet.';status.className='status status-ok';
+ }catch(err){status.textContent='Could not load content: '+(err.message||'Unknown error');status.className='status status-error';}
 }
-function updateProjectCounts(){
- document.getElementById('projectCount').textContent=projects.length;
- document.getElementById('reportProjects').textContent=projects.length;
+function renderContent(){
+ document.getElementById('contentRows').innerHTML=contents.map(item=>{
+  const client=clients.find(c=>String(c.id)===String(item.client_id));
+  return `<div class="panel"><strong>${escapeText(item.title)}</strong><p>Client: ${escapeText(client?client.name:'Client ID: '+item.client_id)}</p><p>Platform: ${escapeText(item.platform||'Not set')} | Publish date: ${escapeText(item.publish_date||'Not set')}</p><small>Status: ${escapeText(item.status||'planned')}</small></div>`;
+ }).join('');
 }
-function addContent(){
- const title=document.getElementById('contentTitle').value;if(!title)return;
- contents.push({title,date:document.getElementById('contentDate').value,platform:document.getElementById('platform').value});
- document.getElementById('contentTitle').value='';document.getElementById('contentDate').value='';document.getElementById('platform').value='';refresh();
+async function addContent(e){
+ e.preventDefault();const status=document.getElementById('contentStatusMessage'),button=document.getElementById('saveContentButton');
+ const item={client_id:document.getElementById('contentClient').value,title:document.getElementById('contentTitle').value.trim(),platform:document.getElementById('platform').value,publish_date:document.getElementById('contentDate').value||null,status:document.getElementById('contentStatus').value};
+ if(!item.client_id){status.textContent='Please select a client first.';status.className='status status-error';return;}
+ button.disabled=true;button.textContent='Saving...';
+ try{const {error}=await supabaseClient.from('content_calendar').insert(item);if(error)throw error;document.getElementById('contentForm').reset();status.textContent='Content saved successfully.';status.className='status status-ok';await loadContent();}
+ catch(err){status.textContent='Could not save content: '+(err.message||'Unknown error');status.className='status status-error';}
+ finally{button.disabled=false;button.textContent='Save Content';}
 }
-function addFinance(){
- const name=document.getElementById('financeName').value,amount=document.getElementById('amount').value;if(!name||!amount)return;
- finances.push({name,amount});
- document.getElementById('financeName').value='';document.getElementById('amount').value='';refresh();
-}
-function refresh(){
- updateClientCounts();
- updateProjectCounts();
- document.getElementById('contentRows').innerHTML=contents.map(c=>`<p>${escapeText(c.title)} — ${escapeText(c.date)} — ${escapeText(c.platform)}</p>`).join('');
- document.getElementById('financeRows').innerHTML=finances.map(f=>`<p>${escapeText(f.name)} — ${escapeText(f.amount)} ETB</p>`).join('');
-}
-function escapeText(value){
- return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function addFinance(){const name=document.getElementById('financeName').value,amount=document.getElementById('amount').value;if(!name||!amount)return;finances.push({name,amount});document.getElementById('financeName').value='';document.getElementById('amount').value='';refresh();}
+function refresh(){updateClientCounts();updateProjectCounts();document.getElementById('financeRows').innerHTML=finances.map(f=>`<p>${escapeText(f.name)} — ${escapeText(f.amount)} ETB</p>`).join('');}
+function escapeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setLanguage(lang){
- const words={
-  am:{'Dashboard':'ዳሽቦርድ','Clients':'ደንበኞች','Projects & Tasks':'ፕሮጀክቶችና ተግባራት','Content Calendar':'የይዘት ቀን መቁጠሪያ','Files':'ፋይሎች','Finance':'ፋይናንስ','Reports':'ሪፖርቶች','Team':'ቡድን'},
-  or:{'Dashboard':'Gabatee','Clients':'Maamiltoota','Projects & Tasks':'Pirojektootaa fi Hojii','Content Calendar':'Sagantaa Qabiyyee','Files':'Faayiloota','Finance':'Maallaqa','Reports':'Gabaasa','Team':'Garee'}
- };
- document.querySelectorAll('aside button').forEach(b=>{
-  const key=b.getAttribute('data-label')||b.textContent.trim();
-  b.setAttribute('data-label',key);
-  b.textContent=words[lang]&&words[lang][key]?words[lang][key]:key;
- });
+ const words={am:{'Dashboard':'ዳሽቦርድ','Clients':'ደንበኞች','Projects & Tasks':'ፕሮጀክቶችና ተግባራት','Content Calendar':'የይዘት ቀን መቁጠሪያ','Files':'ፋይሎች','Finance':'ፋይናንስ','Reports':'ሪፖርቶች','Team':'ቡድን'},or:{'Dashboard':'Gabatee','Clients':'Maamiltoota','Projects & Tasks':'Pirojektootaa fi Hojii','Content Calendar':'Sagantaa Qabiyyee','Files':'Faayiloota','Finance':'Maallaqa','Reports':'Gabaasa','Team':'Garee'}};
+ document.querySelectorAll('aside button').forEach(b=>{const key=b.getAttribute('data-label')||b.textContent.trim();b.setAttribute('data-label',key);b.textContent=words[lang]&&words[lang][key]?words[lang][key]:key;});
 }
 restoreSession();
 </script>
