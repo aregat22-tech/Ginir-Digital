@@ -104,10 +104,14 @@ async function loadTeam(){
       <td>${esc(m.position || m.role)}</td>
       <td>${esc(m.status)}</td>
       <td>
-        <button class="danger"
-          onclick="deleteTeamMember('${m.id}')">
-          Delete
-        </button>
+        <button onclick="editTeamMember('${m.id}')">
+  Edit
+</button>
+
+<button class="danger"
+  onclick="deleteTeamMember('${m.id}')">
+  Delete
+</button>
       </td>
     </tr>
   `).join('') ||
