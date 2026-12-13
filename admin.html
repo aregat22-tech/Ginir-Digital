@@ -18,7 +18,55 @@
 <section id="finance" class="hidden"><h1>Finance</h1><div class="cards"><div class="card"><small>Total Income (ETB)</small><h2 id="financeIncome">0</h2></div><div class="card"><small>Total Expenses (ETB)</small><h2 id="financeExpense">0</h2></div><div class="card"><small>Balance (ETB)</small><h2 id="financeBalance">0</h2></div></div><div class="panel"><h3>Add Transaction</h3><form onsubmit="addFinance(event)"><div class="formgrid"><div><label>Transaction Type *</label><select id="transactionType"><option value="income">Income</option><option value="expense">Expense</option></select></div><div><label>Amount (ETB) *</label><input id="amount" type="number" min="0.01" step="0.01" required></div><div><label>Category</label><input id="financeCategory" placeholder="Client payment / Internet / Transport"></div><div><label>Transaction Date *</label><input id="financeDate" type="date" required></div><div><label>Payment Method</label><select id="paymentMethod"><option value="">Select method</option><option>Cash</option><option>Bank Transfer</option><option>Mobile Money</option><option>Other</option></select></div><div><label>Related Client</label><select id="financeClient"></select></div></div><label>Description *</label><input id="financeDescription" required><button type="submit">Save Transaction</button><p id="financeError" class="error"></p></form></div><div class="panel"><h3>Transaction History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount (ETB)</th><th>Method</th></tr></thead><tbody id="financeRows"></tbody></table></div></div></section>
 <section id="files" class="hidden"><h1>Files Management</h1><div class="panel"><h3>Upload a file</h3><p class="note">Files are stored in the private Supabase bucket. Only an admin account can access them through this dashboard.</p><form id="fileForm" onsubmit="uploadFile(event)"><label>Choose file *</label><input id="fileInput" type="file" required><label>Folder / Client name (optional)</label><input id="fileFolder" placeholder="e.g. ClientName or ProjectName"><button id="uploadButton" type="submit">Upload File</button><p id="fileError" class="error"></p><p id="fileStatus" class="status"></p></form></div><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Stored Files</h3><button class="secondary" onclick="loadFiles()">Refresh</button></div><div id="fileRows"><p class="note">Loading files...</p></div></div></section>
 <section id="reports" class="hidden"><h1>Reports & Analytics</h1><div class="panel"><h3>Report period</h3><div class="formgrid"><div><label>From</label><input id="reportFrom" type="date"></div><div><label>To</label><input id="reportTo" type="date"></div></div><button onclick="renderReports()">Apply dates</button> <button class="secondary" onclick="clearReportDates()">All time</button> <button class="secondary" onclick="window.print()">Print report</button><p id="reportError" class="error"></p></div><div class="cards"><div class="card"><small>Total Clients</small><h2 id="reportClients">0</h2></div><div class="card"><small>Total Projects</small><h2 id="reportProjects">0</h2></div><div class="card"><small>Completed Projects</small><h2 id="reportCompletedProjects">0</h2></div><div class="card"><small>Total Tasks</small><h2 id="reportTasks">0</h2></div><div class="card"><small>Published Content</small><h2 id="reportPublished">0</h2></div></div><div class="cards"><div class="card"><small>Income (ETB)</small><h2 id="reportIncome">0</h2></div><div class="card"><small>Expenses (ETB)</small><h2 id="reportExpense">0</h2></div><div class="card"><small>Net Balance (ETB)</small><h2 id="reportBalance">0</h2></div></div><div class="panel"><h3>Project status</h3><div id="reportProjectStatus">No project data.</div></div><div class="panel"><h3>Recent financial transactions</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount (ETB)</th></tr></thead><tbody id="reportFinanceRows"></tbody></table></div></div></section>
-<section id="team" class="hidden"><h1>Team Management</h1><div class="panel"><p>Agency team size: 4 members</p><p class="note">Team member accounts and permissions need to be configured separately.</p></div></section>
+<section id="team" class="hidden">
+<h1>Team Management</h1>
+
+<div class="panel">
+<h3>Add Team Member</h3>
+<form onsubmit="addTeamMember(event)">
+<div class="formgrid">
+<div>
+<label>Full Name *</label>
+<input id="teamName" required>
+</div>
+<div>
+<label>Email</label>
+<input id="teamEmail" type="email">
+</div>
+<div>
+<label>Phone</label>
+<input id="teamPhone">
+</div>
+<div>
+<label>Position / Role</label>
+<input id="teamPosition" placeholder="Designer, Manager...">
+</div>
+</div>
+<button type="submit">Add Member</button>
+<p id="teamError" class="error"></p>
+</form>
+</div>
+
+<div class="panel">
+<h3>Team Members</h3>
+<p id="teamCount">Total Members: 0</p>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Position</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="teamRows"></tbody>
+</table>
+</div>
+</div>
+</section>
 </main></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://jzhkgfuclzewmaxjiqic.supabase.co';const SUPABASE_KEY='sb_publishable_tJ_SIqU9AOg-DrIah0EfNA_lx50NsYG';const BUCKET='Ginir-digital-files';const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let clients=[],projects=[],tasks=[],contents=[],finances=[];const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const today=()=>new Date().toISOString().slice(0,10);function msg(id,e){$(id).textContent=e?.message||String(e||'Something went wrong');}
