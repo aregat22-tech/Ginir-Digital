@@ -158,6 +158,39 @@ async function deleteTeamMember(id){
   }
 
   await loadTeam();
+}async function editTeamMember(id){
+  const member = teamMembers.find(m => m.id === id);
+  if(!member) return;
+
+  const name = prompt('Full Name:', member.full_name);
+  if(name === null) return;
+
+  const email = prompt('Email:', member.email || '');
+  if(email === null) return;
+
+  const phone = prompt('Phone:', member.phone || '');
+  if(phone === null) return;
+
+  const position = prompt('Position:', member.position || '');
+  if(position === null) return;
+
+  const {error} = await db
+    .from('team_members')
+    .update({
+      full_name: name.trim(),
+      email: email.trim() || null,
+      phone: phone.trim() || null,
+      position: position.trim() || null
+    })
+    .eq('id', id);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  await loadTeam();
+  alert('Team member updated successfully!');
 }
 function renderDashboard(){$('clientCount').textContent=clients.length;$('projectCount').textContent=projects.length;}
 function clearReportDates(){$('reportFrom').value='';$('reportTo').value='';renderReports();}
