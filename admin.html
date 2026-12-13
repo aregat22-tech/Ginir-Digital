@@ -264,6 +264,83 @@ async function saveMemberPermissions() {
   }
 }
 
+let permissionTypes = [];
+
+async function loadPermissionEditor() {
+  const memberId = $('permissionMember').value;
+  $('permissionMessage').textContent = '';
+  $('permissionError').textContent = '';
+
+  if (!memberId) {
+    $('permissionOptions').innerHTML =
+      '<p class="note">Select a team member.</p>';
+    return;
+  }
+
+  try {
+    const [typesResult, savedResult] = await Promise.all([
+      db.from('permission_types')
+        .select('permission_key, permission_name')
+        .order('id'),
+      db.from('team_permissions')
+        .select('permission, allowed')
+        .eq('member_id', memberId)
+    ]);
+
+    if (typesResult.error) throw typesResult.error;
+    if (savedResult.error) throw savedResult.error;
+
+    permissionTypes = typesResult.data || [];
+
+    const saved = new Map(
+      (savedResult.data || []).map(p => [p.permission, p.allowed])
+    );
+
+    $('permissionOptions').innerHTML = permissionTypes.map(p => `
+      <label style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee">
+        <input type="checkbox"
+          class="member-permission"
+          value="${esc(p.permission_key)}"
+          ${saved.get(p.permission_key) === true ? 'checked' : ''}
+          style="width:auto;margin:0">
+        ${esc(p.permission_name)}
+      </label>
+    `).join('');
+
+  } catch (err) {
+    msg('permissionError', err);
+  }
+}
+
+async function saveMemberPermissions() {
+  const memberId = $('permissionMember').value;
+  $('permissionMessage').textContent = '';
+  $('permissionError').textContent = '';
+
+  if (!memberId) {
+    $('permissionError').textContent = 'Please select a team member.';
+    return;
+  }
+
+  try {
+    const selected = [...document.querySelectorAll('.member-permission')];
+    const rows = selected.map(input => ({
+      member_id: memberId,
+      permission: input.value,
+      allowed: input.checked
+    }));
+
+    const { error } = await db
+      .from('team_permissions')
+      .upsert(rows, { onConflict: 'member_id,permission' });
+
+    if (error) throw error;
+    $('permissionMessage').textContent = 'Permissions saved successfully!';
+  } catch (err) {
+    msg('permissionError', err);
+  }
+}
+
 async function addTeamMember(e){
  e.preventDefault();$('teamError').textContent='';
  const member={full_name:$('teamName').value.trim(),email:$('teamEmail').value.trim()||null,phone:$('teamPhone').value.trim()||null,position:$('teamPosition').value.trim()||null};
