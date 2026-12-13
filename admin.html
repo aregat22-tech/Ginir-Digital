@@ -82,6 +82,79 @@ async function loadFinance(){const {data,error}=await db.from('finance').select(
 function safeFolder(s){return String(s||'').trim().replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);}async function uploadFile(e){e.preventDefault();$('fileError').textContent='';$('fileStatus').textContent='';const f=$('fileInput').files[0];if(!f)return;const folder=safeFolder($('fileFolder').value)||'general';const clean=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`${folder}/${Date.now()}-${clean}`;$('uploadButton').disabled=true;try{const {error}=await db.storage.from(BUCKET).upload(path,f,{cacheControl:'3600',upsert:false});if(error)throw error;$('fileForm').reset();$('fileStatus').textContent='Upload successful.';await loadFiles();}catch(err){msg('fileError',err);}finally{$('uploadButton').disabled=false;}}
 async function loadFiles(){const area=$('fileRows');area.innerHTML='<p class="note">Loading files...</p>';try{const {data,error}=await db.storage.from(BUCKET).list('',{limit:100,sortBy:{column:'name',order:'asc'}});if(error)throw error;const items=data||[];let paths=[];for(const item of items){if(item.id){paths.push(item.name);}else{const sub=await db.storage.from(BUCKET).list(item.name,{limit:100,sortBy:{column:'name',order:'asc'}});if(sub.error)throw sub.error;(sub.data||[]).filter(x=>x.id).forEach(x=>paths.push(item.name+'/'+x.name));}}if(!paths.length){area.innerHTML='<p class="note">No files uploaded yet.</p>';return;}area.innerHTML=paths.map(p=>`<div class="file-row"><div><div class="file-name">${esc(p.split('/').pop())}</div><div class="note">${esc(p)}</div></div><div class="file-actions"><button class="secondary" onclick="downloadFile('${encodeURIComponent(p)}')">Download</button><button class="danger" onclick="deleteFile('${encodeURIComponent(p)}')">Delete</button></div></div>`).join('');}catch(err){area.innerHTML=`<p class="error">${esc(err.message||err)}</p>`;}}
 async function downloadFile(encoded){const path=decodeURIComponent(encoded);try{const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,60);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');}catch(err){alert('Download error: '+(err.message||err));}}async function deleteFile(encoded){const path=decodeURIComponent(encoded);if(!confirm('Delete this file permanently?\n'+path))return;try{const {error}=await db.storage.from(BUCKET).remove([path]);if(error)throw error;await loadFiles();}catch(err){alert('Delete error: '+(err.message||err));}}
+let teamMembers = []
+async function loadTeam(){
+  const {data,error} = await db
+    .from('team_members')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error) throw error;
+
+  teamMembers = data || [];
+
+  $('teamCount').textContent =
+    'Total Members: ' + teamMembers.length;
+
+  $('teamRows').innerHTML = teamMembers.map(m => `
+    <tr>
+      <td>${esc(m.full_name)}</td>
+      <td>${esc(m.email)}</td>
+      <td>${esc(m.phone)}</td>
+      <td>${esc(m.position || m.role)}</td>
+      <td>${esc(m.status)}</td>
+      <td>
+        <button class="danger"
+          onclick="deleteTeamMember('${m.id}')">
+          Delete
+        </button>
+      </td>
+    </tr>
+  `).join('') ||
+  '<tr><td colspan="6">No team members yet.</td></tr>';
+}
+
+async function addTeamMember(e){
+  e.preventDefault();
+  $('teamError').textContent='';
+
+  const member = {
+    full_name:$('teamName').value.trim(),
+    email:$('teamEmail').value.trim() || null,
+    phone:$('teamPhone').value.trim() || null,
+    position:$('teamPosition').value.trim() || null
+  };
+
+  try{
+    const {error} = await db
+      .from('team_members')
+      .insert(member);
+
+    if(error) throw error;
+
+    e.target.reset();
+    await loadTeam();
+    alert('Team member added successfully!');
+  }catch(err){
+    msg('teamError',err);
+  }
+}
+
+async function deleteTeamMember(id){
+  if(!confirm('Delete this team member?')) return;
+
+  const {error} = await db
+    .from('team_members')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  await loadTeam();
+}
 function renderDashboard(){$('clientCount').textContent=clients.length;$('projectCount').textContent=projects.length;}
 function clearReportDates(){$('reportFrom').value='';$('reportTo').value='';renderReports();}
 function renderReports(){const from=$('reportFrom').value,to=$('reportTo').value;$('reportError').textContent='';if(from&&to&&from>to){$('reportError').textContent='From date must be before To date.';return;}const inRange=d=>(!from||String(d||'')>=from)&&(!to||String(d||'')<=to);const money=finances.filter(f=>inRange(f.transaction_date));let income=0,expense=0;money.forEach(f=>{const a=Number(f.amount)||0;if(String(f.transaction_type).toLowerCase()==='income')income+=a;else expense+=a;});const completed=projects.filter(p=>String(p.status).toLowerCase()==='completed').length;const published=contents.filter(c=>String(c.status).toLowerCase()==='published'&&inRange(c.publish_date)).length;$('reportClients').textContent=clients.length;$('reportProjects').textContent=projects.length;$('reportCompletedProjects').textContent=completed;$('reportTasks').textContent=tasks.length;$('reportPublished').textContent=published;$('reportIncome').textContent=income.toLocaleString();$('reportExpense').textContent=expense.toLocaleString();$('reportBalance').textContent=(income-expense).toLocaleString();const counts={};projects.forEach(p=>{const k=p.status||'unspecified';counts[k]=(counts[k]||0)+1;});$('reportProjectStatus').innerHTML=Object.keys(counts).length?Object.entries(counts).map(([k,v])=>`<p><b>${esc(k.replaceAll('_',' '))}:</b> ${v}</p>`).join(''):'No project data.';$('reportFinanceRows').innerHTML=money.slice().sort((a,b)=>String(b.transaction_date).localeCompare(String(a.transaction_date))).slice(0,30).map(f=>`<tr><td>${esc(f.transaction_date)}</td><td>${esc(f.transaction_type)}</td><td>${esc(f.category)}</td><td>${esc(f.description)}</td><td>${Number(f.amount).toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="5">No transactions in this period.</td></tr>';}
