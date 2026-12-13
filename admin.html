@@ -164,6 +164,11 @@ async function deleteFile(encoded){
 async function loadTeam(){
  const {data,error}=await db.from('team_members').select('*').order('created_at',{ascending:false});
  if(error)throw error;teamMembers=data||[];
+  $('permissionMember').innerHTML =
+  '<option value="">Select member</option>' +
+  teamMembers.map(m =>
+    `<option value="${esc(m.id)}">${esc(m.full_name)}</option>`
+  ).join('');
  $('teamCount').textContent='Total Members: '+teamMembers.length;
  $('teamRows').innerHTML=teamMembers.map(m=>`
   <tr>
