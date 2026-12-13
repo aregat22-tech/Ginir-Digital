@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -122,9 +120,7 @@ th{color:var(--navy)} .hidden{display:none}
 const SUPABASE_URL = 'https://jzhkgfuclzewmaxjiqic.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_tJ_SIqU9AOg-DrIah0EfNA_lx50NsYG';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 let clients=[],projects=[],contents=[],finances=[];
-
 function showDashboard(){
  document.getElementById('login').classList.add('hidden');
  document.getElementById('dashboard').classList.remove('hidden');
@@ -218,7 +214,3 @@ restoreSession();
 </script>
 </body>
 </html>
-'''
-path = Path("/mnt/data/admin.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created ready-to-upload replacement: {path} ({len(html):,} characters)")
