@@ -150,7 +150,22 @@ async function addTeamMember(e){
 }
 
 async function deleteTeamMember(id){
-  async function toggleTeamStatus(id){
+  if(!confirm('Delete this team member?')) return;
+
+  const {error} = await db
+    .from('team_members')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  await loadTeam();
+}
+
+async function toggleTeamStatus(id){
   const member = teamMembers.find(m => m.id === id);
   if(!member) return;
 
@@ -170,19 +185,6 @@ async function deleteTeamMember(id){
   await loadTeam();
   alert('Status updated successfully!');
 }
-  if(!confirm('Delete this team member?')) return;
-
-  const {error} = await db
-    .from('team_members')
-    .delete()
-    .eq('id',id);
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  await loadTeam();
 }async function editTeamMember(id){
   const member = teamMembers.find(m => m.id === id);
   if(!member) return;
