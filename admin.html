@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GINIR DIGITAL | Admin Dashboard</title>
 <style>
 :root{--navy:#13255c;--teal:#10a6a0;--gold:#d6ad50;--bg:#f3f5fa;--white:#fff}
@@ -38,7 +39,10 @@ th{color:var(--navy)}.tablewrap{overflow-x:auto}.hidden{display:none}
 </style>
 </head>
 <body>
-<header><strong>GINIR <span>DIGITAL</span> | ADMIN</strong><select id="lang" onchange="setLanguage(this.value)"><option value="en">English</option><option value="am">አማርኛ</option><option value="or">Afaan Oromoo</option></select></header>
+<header><strong>GINIR <span>DIGITAL</span> | ADMIN</strong>
+<select id="lang" aria-label="Language">
+<option value="en">English</option><option value="am">አማርኛ</option><option value="or">Afaan Oromoo</option>
+</select></header>
 
 <div id="login">
 <h2>GINIR DIGITAL Admin Login</h2>
@@ -47,12 +51,11 @@ th{color:var(--navy)}.tablewrap{overflow-x:auto}.hidden{display:none}
 <button id="loginButton" onclick="login()">Sign In</button><p id="error" role="alert"></p>
 </div>
 
-<div id="dashboard" class="hidden">
-<div class="layout">
+<div id="dashboard" class="hidden"><div class="layout">
 <aside>
 <button class="active" onclick="showPage('home',this)">Dashboard</button>
 <button onclick="showPage('clients',this)">Clients</button>
-<button onclick="showPage('projects',this)">Projects & Tasks</button>
+<button onclick="showPage('projects',this)">Projects &amp; Tasks</button>
 <button onclick="showPage('calendar',this)">Content Calendar</button>
 <button onclick="showPage('finance',this)">Finance</button>
 <button onclick="showPage('files',this)">Files</button>
@@ -69,117 +72,86 @@ th{color:var(--navy)}.tablewrap{overflow-x:auto}.hidden{display:none}
 <div class="card"><small>Income (ETB)</small><h2 id="incomeTotal">0</h2></div>
 <div class="card"><small>Expenses (ETB)</small><h2 id="expenseTotal">0</h2></div>
 </div>
-<div class="panel"><h3>Agency Information</h3><p>GINIR DIGITAL — CREATE. CONNECT. GROW.</p><p>Ginir, Ethiopia</p><p>Social Media Management & Digital Marketing</p><p id="globalMessage" class="status"></p></div>
+<div class="panel"><h3>Agency Information</h3><p>GINIR DIGITAL — CREATE. CONNECT. GROW.</p><p>Ginir, Ethiopia</p><p>Social Media Management &amp; Digital Marketing</p><p id="globalMessage" class="status"></p></div>
 </section>
 
 <section id="clients" class="hidden">
-<h1>Clients</h1>
-<div class="panel"><h3>Add New Client</h3>
+<h1>Clients</h1><div class="panel"><h3>Add New Client</h3>
 <form onsubmit="addClient(event)"><div class="formgrid">
 <div><label>Client Name *</label><input id="clientName" required></div>
 <div><label>Business Name</label><input id="businessName"></div>
 <div><label>Phone</label><input id="phone"></div>
 <div><label>Service</label><input id="service"></div>
-</div><button type="submit">Save Client</button><p id="clientError" class="error"></p></form>
-</div>
+</div><button type="submit">Save Client</button><p id="clientError" class="error"></p></form></div>
 <div class="panel"><h3>Client List</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th>Business</th><th>Phone</th><th>Service</th></tr></thead><tbody id="clientRows"></tbody></table></div></div>
 </section>
 
 <section id="projects" class="hidden">
-<h1>Projects & Tasks</h1>
+<h1>Projects &amp; Tasks</h1>
 <div class="panel"><h3>Add Project</h3><form onsubmit="addProject(event)">
-<label>Project Name *</label><input id="projectName" required>
-<label>Client *</label><select id="projectClient" required></select>
+<label>Project Name *</label><input id="projectName" required><label>Client *</label><select id="projectClient" required></select>
 <label>Description</label><textarea id="projectDescription" rows="2"></textarea>
 <label>Status</label><select id="projectStatus"><option value="pending">Pending</option><option value="in_progress">In Progress</option><option value="completed">Completed</option></select>
-<button type="submit">Save Project</button><p id="projectError" class="error"></p>
-</form></div>
+<button type="submit">Save Project</button><p id="projectError" class="error"></p></form></div>
 <div class="panel"><h3>Add Task</h3><form onsubmit="addTask(event)">
-<label>Project *</label><select id="taskProject" required></select>
-<label>Task Title *</label><input id="taskTitle" required>
+<label>Project *</label><select id="taskProject" required></select><label>Task Title *</label><input id="taskTitle" required>
 <label>Description</label><textarea id="taskDescription" rows="2"></textarea>
 <div class="formgrid"><div><label>Due Date</label><input id="taskDue" type="date"></div><div><label>Status</label><select id="taskStatus"><option value="pending">Pending</option><option value="in_progress">In Progress</option><option value="completed">Completed</option></select></div></div>
-<button type="submit">Save Task</button><p id="taskError" class="error"></p>
-</form></div>
+<button type="submit">Save Task</button><p id="taskError" class="error"></p></form></div>
 <div class="panel"><h3>Project List</h3><div id="projectRows"></div><h3>Task List</h3><div id="taskRows"></div></div>
 </section>
 
 <section id="calendar" class="hidden">
-<h1>Content Calendar</h1>
-<div class="panel"><form onsubmit="addContent(event)">
-<label>Client *</label><select id="contentClient" required></select>
-<label>Content Title *</label><input id="contentTitle" required>
-<div class="formgrid">
-<div><label>Platform</label><select id="platform"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>Telegram</option><option>Other</option></select></div>
+<h1>Content Calendar</h1><div class="panel"><form onsubmit="addContent(event)">
+<label>Client *</label><select id="contentClient" required></select><label>Content Title *</label><input id="contentTitle" required>
+<div class="formgrid"><div><label>Platform</label><select id="platform"><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>Telegram</option><option>Other</option></select></div>
 <div><label>Publishing Date</label><input id="contentDate" type="date" required></div>
-<div><label>Status</label><select id="contentStatus"><option value="planned">Planned</option><option value="in_progress">In Progress</option><option value="published">Published</option></select></div>
-</div><button type="submit">Add Content</button><p id="contentError" class="error"></p>
-</form></div>
+<div><label>Status</label><select id="contentStatus"><option value="planned">Planned</option><option value="in_progress">In Progress</option><option value="published">Published</option></select></div></div>
+<button type="submit">Add Content</button><p id="contentError" class="error"></p></form></div>
 <div class="panel"><h3>Scheduled Content</h3><div class="tablewrap"><table><thead><tr><th>Client</th><th>Title</th><th>Platform</th><th>Date</th><th>Status</th></tr></thead><tbody id="contentRows"></tbody></table></div></div>
 </section>
 
 <section id="finance" class="hidden">
-<h1>Finance</h1>
-<div class="cards"><div class="card"><small>Total Income (ETB)</small><h2 id="financeIncome">0</h2></div><div class="card"><small>Total Expenses (ETB)</small><h2 id="financeExpense">0</h2></div><div class="card"><small>Balance (ETB)</small><h2 id="financeBalance">0</h2></div></div>
-<div class="panel"><h3>Add Transaction</h3><form onsubmit="addFinance(event)">
-<div class="formgrid">
+<h1>Finance</h1><div class="cards"><div class="card"><small>Total Income (ETB)</small><h2 id="financeIncome">0</h2></div><div class="card"><small>Total Expenses (ETB)</small><h2 id="financeExpense">0</h2></div><div class="card"><small>Balance (ETB)</small><h2 id="financeBalance">0</h2></div></div>
+<div class="panel"><h3>Add Transaction</h3><form onsubmit="addFinance(event)"><div class="formgrid">
 <div><label>Transaction Type *</label><select id="transactionType"><option value="income">Income</option><option value="expense">Expense</option></select></div>
 <div><label>Amount (ETB) *</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
 <div><label>Category</label><input id="financeCategory" placeholder="Client payment / Internet / Transport"></div>
 <div><label>Transaction Date *</label><input id="financeDate" type="date" required></div>
 <div><label>Payment Method</label><select id="paymentMethod"><option value="">Select method</option><option>Cash</option><option>Bank Transfer</option><option>Mobile Money</option><option>Other</option></select></div>
-<div><label>Related Client</label><select id="financeClient"></select></div>
-</div>
-<label>Description *</label><input id="financeDescription" required><button type="submit">Save Transaction</button><p id="financeError" class="error"></p>
-</form></div>
+<div><label>Related Client</label><select id="financeClient"></select></div></div>
+<label>Description *</label><input id="financeDescription" required><button type="submit">Save Transaction</button><p id="financeError" class="error"></p></form></div>
 <div class="panel"><h3>Transaction History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount (ETB)</th><th>Method</th></tr></thead><tbody id="financeRows"></tbody></table></div></div>
 </section>
 
 <section id="files" class="hidden">
-<h1>Files Management</h1>
-<div class="panel"><h3>Upload a file</h3><p class="note">Files are stored in the private Supabase bucket. Only an admin account can access them through this dashboard.</p>
-<form id="fileForm" onsubmit="uploadFile(event)"><label>Choose file *</label><input id="fileInput" type="file" required><label>Folder / Client name (optional)</label><input id="fileFolder" placeholder="e.g. ClientName or ProjectName"><button id="uploadButton" type="submit">Upload File</button><p id="fileError" class="error"></p><p id="fileStatus" class="status"></p></form>
-</div>
+<h1>Files Management</h1><div class="panel"><h3>Upload a file</h3><p class="note">Files are stored in the private Supabase bucket. Only an admin account can access them through this dashboard.</p>
+<form id="fileForm" onsubmit="uploadFile(event)"><label>Choose file *</label><input id="fileInput" type="file" required>
+<label>Folder / Client name (optional)</label><input id="fileFolder" placeholder="e.g. ClientName or ProjectName">
+<button id="uploadButton" type="submit">Upload File</button><p id="fileError" class="error"></p><p id="fileStatus" class="status"></p></form></div>
 <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Stored Files</h3><button class="secondary" onclick="loadFiles()">Refresh</button></div><div id="fileRows"><p class="note">Loading files...</p></div></div>
 </section>
 
 <section id="reports" class="hidden">
-<h1>Reports & Analytics</h1>
-<div class="panel"><h3>Report period</h3><div class="formgrid"><div><label>From</label><input id="reportFrom" type="date"></div><div><label>To</label><input id="reportTo" type="date"></div></div>
+<h1>Reports &amp; Analytics</h1><div class="panel"><h3>Report period</h3><div class="formgrid"><div><label>From</label><input id="reportFrom" type="date"></div><div><label>To</label><input id="reportTo" type="date"></div></div>
 <button onclick="renderReports()">Apply dates</button> <button class="secondary" onclick="clearReportDates()">All time</button> <button class="secondary" onclick="window.print()">Print report</button><p id="reportError" class="error"></p></div>
-<div class="cards">
-<div class="card"><small>Total Clients</small><h2 id="reportClients">0</h2></div>
-<div class="card"><small>Total Projects</small><h2 id="reportProjects">0</h2></div>
-<div class="card"><small>Completed Projects</small><h2 id="reportCompletedProjects">0</h2></div>
-<div class="card"><small>Total Tasks</small><h2 id="reportTasks">0</h2></div>
-<div class="card"><small>Published Content</small><h2 id="reportPublished">0</h2></div>
-</div>
+<div class="cards"><div class="card"><small>Total Clients</small><h2 id="reportClients">0</h2></div><div class="card"><small>Total Projects</small><h2 id="reportProjects">0</h2></div><div class="card"><small>Completed Projects</small><h2 id="reportCompletedProjects">0</h2></div><div class="card"><small>Total Tasks</small><h2 id="reportTasks">0</h2></div><div class="card"><small>Published Content</small><h2 id="reportPublished">0</h2></div></div>
 <div class="cards"><div class="card"><small>Income (ETB)</small><h2 id="reportIncome">0</h2></div><div class="card"><small>Expenses (ETB)</small><h2 id="reportExpense">0</h2></div><div class="card"><small>Net Balance (ETB)</small><h2 id="reportBalance">0</h2></div></div>
 <div class="panel"><h3>Project status</h3><div id="reportProjectStatus">No project data.</div></div>
 <div class="panel"><h3>Recent financial transactions</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount (ETB)</th></tr></thead><tbody id="reportFinanceRows"></tbody></table></div></div>
 </section>
 
 <section id="team" class="hidden">
-<h1>Team Management</h1>
-<div class="panel"><h3>Add Team Member</h3><form onsubmit="addTeamMember(event)"><div class="formgrid">
-<div><label>Full Name *</label><input id="teamName" required></div>
-<div><label>Email</label><input id="teamEmail" type="email"></div>
-<div><label>Phone</label><input id="teamPhone"></div>
-<div><label>Position / Role</label><input id="teamPosition" placeholder="Designer, Manager..."></div>
+<h1>Team Management</h1><div class="panel"><h3>Add Team Member</h3><form onsubmit="addTeamMember(event)"><div class="formgrid">
+<div><label>Full Name *</label><input id="teamName" required></div><div><label>Email</label><input id="teamEmail" type="email"></div>
+<div><label>Phone</label><input id="teamPhone"></div><div><label>Position / Role</label><input id="teamPosition" placeholder="Designer, Manager..."></div>
 </div><button type="submit">Add Member</button><p id="teamError" class="error"></p></form></div>
 <div class="panel"><h3>Team Members</h3><p id="teamCount">Total Members: 0</p><div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Position</th><th>Status</th><th>Action</th></tr></thead><tbody id="teamRows"></tbody></table></div></div>
-<div class="panel">
-<h3>Team Member Permissions</h3>
-<label>Select Team Member</label>
-<select id="permissionMember" onchange="loadPermissionEditor()"><option value="">Select member</option></select>
+<div class="panel"><h3>Team Member Permissions</h3><label>Select Team Member</label><select id="permissionMember" onchange="loadPermissionEditor()"><option value="">Select member</option></select>
 <div id="permissionOptions" style="margin-top:15px"><p class="note">Select a team member to manage permissions.</p></div>
-<button onclick="saveMemberPermissions()">Save Permissions</button>
-<p id="permissionMessage" class="status"></p><p id="permissionError" class="error"></p>
-</div>
+<button onclick="saveMemberPermissions()">Save Permissions</button><p id="permissionMessage" class="status"></p><p id="permissionError" class="error"></p></div>
 </section>
-</main>
-</div>
-</div>
+</main></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -198,10 +170,8 @@ async function login(){
  $('error').textContent='';$('loginButton').disabled=true;
  try{
   if(!email||!password)throw Error('Enter email and password.');
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error)throw error;
-  const {data:p,error:pe}=await db.from('profiles').select('role').eq('id',data.user.id).single();
-  if(pe)throw pe;
+  const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+  const {data:p,error:pe}=await db.from('profiles').select('role').eq('id',data.user.id).single();if(pe)throw pe;
   if(p.role!=='admin'){await db.auth.signOut();throw Error('This account does not have admin permission.');}
   await showDashboard();
  }catch(e){msg('error',e);}finally{$('loginButton').disabled=false;}
@@ -214,21 +184,14 @@ async function restoreSession(){
 }
 async function showDashboard(){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');await loadAll();}
 async function showPage(id,btn){
- document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- $(id).classList.remove('hidden');
- document.querySelectorAll('aside button').forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
- if(id==='finance')await loadFinance();
- if(id==='calendar')await loadContent();
- if(id==='projects')await loadProjectsTasks();
- if(id==='files')await loadFiles();
- if(id==='reports')renderReports();
- if(id==='team')await loadTeam();
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');
+ document.querySelectorAll('aside button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+ if(id==='finance')await loadFinance();if(id==='calendar')await loadContent();if(id==='projects')await loadProjectsTasks();
+ if(id==='files')await loadFiles();if(id==='reports')renderReports();if(id==='team')await loadTeam();
 }
 async function loadAll(){await loadClients();await loadProjectsTasks();await loadContent();await loadFinance();renderDashboard();renderReports();}
 async function loadClients(){
- const {data,error}=await db.from('clients').select('id,name,business_name,phone,service_type').order('created_at',{ascending:false});
- if(error)throw error;clients=data||[];
+ const {data,error}=await db.from('clients').select('id,name,business_name,phone,service_type').order('created_at',{ascending:false});if(error)throw error;clients=data||[];
  $('clientRows').innerHTML=clients.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.business_name)}</td><td>${esc(c.phone)}</td><td>${esc(c.service_type)}</td></tr>`).join('')||'<tr><td colspan="4">No clients yet.</td></tr>';
  const opts='<option value="">Select client</option>'+clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.business_name?' — '+esc(c.business_name):''}</option>`).join('');
  ['projectClient','contentClient','financeClient'].forEach(id=>$(id).innerHTML=opts);
@@ -254,8 +217,7 @@ async function addTask(e){
  try{const {error}=await db.from('tasks').insert({project_id:$('taskProject').value,title:$('taskTitle').value.trim(),description:$('taskDescription').value.trim()||null,status:$('taskStatus').value,due_date:$('taskDue').value||null});if(error)throw error;e.target.reset();await loadProjectsTasks();}catch(x){msg('taskError',x);}
 }
 async function loadContent(){
- const {data,error}=await db.from('content_calendar').select('id,client_id,title,platform,publish_date,status,created_at').order('publish_date',{ascending:true});
- if(error)throw error;contents=data||[];
+ const {data,error}=await db.from('content_calendar').select('id,client_id,title,platform,publish_date,status,created_at').order('publish_date',{ascending:true});if(error)throw error;contents=data||[];
  $('contentRows').innerHTML=contents.map(c=>`<tr><td>${esc(clients.find(x=>x.id===c.client_id)?.name||'Client')}</td><td>${esc(c.title)}</td><td>${esc(c.platform)}</td><td>${esc(c.publish_date)}</td><td>${esc(c.status)}</td></tr>`).join('')||'<tr><td colspan="5">No content scheduled yet.</td></tr>';
 }
 async function addContent(e){
@@ -263,8 +225,7 @@ async function addContent(e){
  try{const {error}=await db.from('content_calendar').insert({client_id:$('contentClient').value,title:$('contentTitle').value.trim(),platform:$('platform').value,publish_date:$('contentDate').value,status:$('contentStatus').value});if(error)throw error;e.target.reset();await loadContent();}catch(x){msg('contentError',x);}
 }
 async function loadFinance(){
- const {data,error}=await db.from('finance').select('id,transaction_type,amount,description,category,transaction_date,payment_method,client_id,created_at').order('transaction_date',{ascending:false});
- if(error)throw error;finances=data||[];renderFinance();
+ const {data,error}=await db.from('finance').select('id,transaction_type,amount,description,category,transaction_date,payment_method,client_id,created_at').order('transaction_date',{ascending:false});if(error)throw error;finances=data||[];renderFinance();
 }
 function renderFinance(){
  let inc=0,exp=0;finances.forEach(f=>{const a=Number(f.amount)||0;if(String(f.transaction_type).toLowerCase()==='income')inc+=a;else exp+=a;});
@@ -301,69 +262,43 @@ async function deleteFile(encoded){
  const path=decodeURIComponent(encoded);if(!confirm('Delete this file permanently?\n'+path))return;
  try{const {error}=await db.storage.from(BUCKET).remove([path]);if(error)throw error;await loadFiles();}catch(err){alert('Delete error: '+(err.message||err));}
 }
-
 async function loadTeam(){
- const {data,error}=await db.from('team_members').select('*').order('created_at',{ascending:false});
- if(error)throw error;
- teamMembers=data||[];
+ const {data,error}=await db.from('team_members').select('*').order('created_at',{ascending:false});if(error)throw error;teamMembers=data||[];
  $('permissionMember').innerHTML='<option value="">Select member</option>'+teamMembers.map(m=>`<option value="${esc(m.id)}">${esc(m.full_name)}</option>`).join('');
  $('teamCount').textContent='Total Members: '+teamMembers.length;
- $('teamRows').innerHTML=teamMembers.map(m=>`
-  <tr>
-   <td>${esc(m.full_name)}</td><td>${esc(m.email)}</td><td>${esc(m.phone)}</td><td>${esc(m.position||m.role)}</td>
-   <td><button onclick="toggleTeamStatus('${m.id}')">${m.status==='active'?'Deactivate':'Activate'}</button> ${esc(m.status)}</td>
-   <td><button onclick="editTeamMember('${m.id}')">Edit</button> <button class="danger" onclick="deleteTeamMember('${m.id}')">Delete</button></td>
-  </tr>`).join('')||'<tr><td colspan="6">No team members yet.</td></tr>';
+ $('teamRows').innerHTML=teamMembers.map(m=>`<tr><td>${esc(m.full_name)}</td><td>${esc(m.email)}</td><td>${esc(m.phone)}</td><td>${esc(m.position||m.role)}</td><td><button onclick="toggleTeamStatus('${m.id}')">${m.status==='active'?'Deactivate':'Activate'}</button> ${esc(m.status)}</td><td><button onclick="editTeamMember('${m.id}')">Edit</button> <button class="danger" onclick="deleteTeamMember('${m.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="6">No team members yet.</td></tr>';
 }
-
 async function loadPermissionEditor(){
- const memberId=$('permissionMember').value;
- $('permissionMessage').textContent='';$('permissionError').textContent='';
+ const memberId=$('permissionMember').value;$('permissionMessage').textContent='';$('permissionError').textContent='';
  if(!memberId){$('permissionOptions').innerHTML='<p class="note">Select a team member.</p>';return;}
  try{
-  const [typesResult,savedResult]=await Promise.all([
-   db.from('permission_types').select('permission_key, permission_name').order('id'),
-   db.from('team_permissions').select('permission, allowed').eq('member_id',memberId)
-  ]);
-  if(typesResult.error)throw typesResult.error;
-  if(savedResult.error)throw savedResult.error;
-  permissionTypes=typesResult.data||[];
+  const [typesResult,savedResult]=await Promise.all([db.from('permission_types').select('permission_key, permission_name').order('id'),db.from('team_permissions').select('permission, allowed').eq('member_id',memberId)]);
+  if(typesResult.error)throw typesResult.error;if(savedResult.error)throw savedResult.error;permissionTypes=typesResult.data||[];
   const saved=new Map((savedResult.data||[]).map(p=>[p.permission,p.allowed]));
-  $('permissionOptions').innerHTML=permissionTypes.map(p=>`
-   <label style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee">
-    <input type="checkbox" class="member-permission" value="${esc(p.permission_key)}" ${saved.get(p.permission_key)===true?'checked':''} style="width:auto;margin:0">
-    ${esc(p.permission_name)}
-   </label>`).join('')||'<p class="note">No permission types found.</p>';
+  $('permissionOptions').innerHTML=permissionTypes.map(p=>`<label style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee"><input type="checkbox" class="member-permission" value="${esc(p.permission_key)}" ${saved.get(p.permission_key)===true?'checked':''} style="width:auto;margin:0">${esc(p.permission_name)}</label>`).join('')||'<p class="note">No permission types found.</p>';
  }catch(err){msg('permissionError',err);}
 }
-
 async function saveMemberPermissions(){
- const memberId=$('permissionMember').value;
- $('permissionMessage').textContent='';$('permissionError').textContent='';
+ const memberId=$('permissionMember').value;$('permissionMessage').textContent='';$('permissionError').textContent='';
  if(!memberId){$('permissionError').textContent='Please select a team member.';return;}
  try{
-  const selected=[...document.querySelectorAll('.member-permission')];
-  if(!selected.length)throw Error('No permission options are available.');
+  const selected=[...document.querySelectorAll('.member-permission')];if(!selected.length)throw Error('No permission options are available.');
   const rows=selected.map(input=>({member_id:memberId,permission:input.value,allowed:input.checked}));
-  const {error}=await db.from('team_permissions').upsert(rows,{onConflict:'member_id,permission'});
-  if(error)throw error;
+  const {error}=await db.from('team_permissions').upsert(rows,{onConflict:'member_id,permission'});if(error)throw error;
   $('permissionMessage').textContent='Permissions saved successfully!';
  }catch(err){msg('permissionError',err);}
 }
-
 async function addTeamMember(e){
  e.preventDefault();$('teamError').textContent='';
  const member={full_name:$('teamName').value.trim(),email:$('teamEmail').value.trim()||null,phone:$('teamPhone').value.trim()||null,position:$('teamPosition').value.trim()||null};
  try{const {error}=await db.from('team_members').insert(member);if(error)throw error;e.target.reset();await loadTeam();alert('Team member added successfully!');}catch(err){msg('teamError',err);}
 }
 async function deleteTeamMember(id){
- if(!confirm('Delete this team member?'))return;
- const {error}=await db.from('team_members').delete().eq('id',id);
+ if(!confirm('Delete this team member?'))return;const {error}=await db.from('team_members').delete().eq('id',id);
  if(error){alert(error.message);return;}await loadTeam();
 }
 async function toggleTeamStatus(id){
- const member=teamMembers.find(m=>m.id===id);if(!member)return;
- const newStatus=member.status==='active'?'inactive':'active';
+ const member=teamMembers.find(m=>m.id===id);if(!member)return;const newStatus=member.status==='active'?'inactive':'active';
  const {error}=await db.from('team_members').update({status:newStatus}).eq('id',id);
  if(error){alert(error.message);return;}await loadTeam();alert('Status updated successfully!');
 }
@@ -392,11 +327,91 @@ function renderReports(){
  $('reportProjectStatus').innerHTML=Object.keys(counts).length?Object.entries(counts).map(([k,v])=>`<p><b>${esc(k.replaceAll('_',' '))}:</b> ${v}</p>`).join(''):'No project data.';
  $('reportFinanceRows').innerHTML=money.slice().sort((a,b)=>String(b.transaction_date).localeCompare(String(a.transaction_date))).slice(0,30).map(f=>`<tr><td>${esc(f.transaction_date)}</td><td>${esc(f.transaction_type)}</td><td>${esc(f.category)}</td><td>${esc(f.description)}</td><td>${Number(f.amount).toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="5">No transactions in this period.</td></tr>';
 }
-function setLanguage(lang){
- const words={am:{'Dashboard':'ዳሽቦርድ','Clients':'ደንበኞች','Projects & Tasks':'ፕሮጀክቶችና ተግባራት','Content Calendar':'የይዘት ቀን መቁጠሪያ','Files':'ፋይሎች','Finance':'ፋይናንስ','Reports':'ሪፖርቶች','Team':'ቡድን'},or:{'Dashboard':'Gabatee','Clients':'Maamiltoota','Projects & Tasks':'Pirojektootaa fi Hojii','Content Calendar':'Sagantaa Qabiyyee','Files':'Faayiloota','Finance':'Maallaqa','Reports':'Gabaasa','Team':'Garee'}};
- document.querySelectorAll('aside button').forEach(b=>{const k=b.textContent.trim();if(words[lang]?.[k])b.textContent=words[lang][k];});
+
+/* Translation dictionary: English is the source language. */
+const translations={
+am:{
+"Dashboard":"ዳሽቦርድ","Dashboard Overview":"የዳሽቦርድ አጠቃላይ እይታ","Welcome to your agency workspace.":"ወደ ኤጀንሲያችሁ የሥራ ቦታ እንኳን በደህና መጡ።",
+"Clients":"ደንበኞች","Projects & Tasks":"ፕሮጀክቶችና ተግባራት","Content Calendar":"የይዘት ቀን መቁጠሪያ","Finance":"ፋይናንስ","Files":"ፋይሎች","Reports":"ሪፖርቶች","Team":"ቡድን","Logout":"ውጣ",
+"GINIR DIGITAL Admin Login":"የGINIR DIGITAL አስተዳዳሪ መግቢያ","Email Address":"የኢሜይል አድራሻ","Password":"የይለፍ ቃል","Sign In":"ግባ","Admin email":"የአስተዳዳሪ ኢሜይል",
+"Total Clients":"ጠቅላላ ደንበኞች","Projects":"ፕሮጀክቶች","Income (ETB)":"ገቢ (ብር)","Expenses (ETB)":"ወጪ (ብር)","Agency Information":"ስለ ኤጀንሲው",
+"Add New Client":"አዲስ ደንበኛ ጨምር","Client Name *":"የደንበኛ ስም *","Business Name":"የንግድ ስም","Phone":"ስልክ","Service":"አገልግሎት","Save Client":"ደንበኛውን አስቀምጥ","Client List":"የደንበኞች ዝርዝር","Name":"ስም","Business":"ንግድ",
+"Add Project":"ፕሮጀክት ጨምር","Project Name *":"የፕሮጀክት ስም *","Client *":"ደንበኛ *","Description":"መግለጫ","Status":"ሁኔታ","Pending":"በመጠባበቅ ላይ","In Progress":"በሂደት ላይ","Completed":"ተጠናቋል","Save Project":"ፕሮጀክቱን አስቀምጥ","Add Task":"ተግባር ጨምር","Project *":"ፕሮጀክት *","Task Title *":"የተግባር ርዕስ *","Due Date":"የመጨረሻ ቀን","Save Task":"ተግባሩን አስቀምጥ","Project List":"የፕሮጀክቶች ዝርዝር","Task List":"የተግባራት ዝርዝር",
+"Content Title *":"የይዘት ርዕስ *","Platform":"የሚዲያ መድረክ","Publishing Date":"የሚታተምበት ቀን","Planned":"ታቅዷል","Published":"ታትሟል","Add Content":"ይዘት ጨምር","Scheduled Content":"የታቀዱ ይዘቶች",
+"Total Income (ETB)":"ጠቅላላ ገቢ (ብር)","Total Expenses (ETB)":"ጠቅላላ ወጪ (ብር)","Balance (ETB)":"ቀሪ ሂሳብ (ብር)","Add Transaction":"የገንዘብ እንቅስቃሴ ጨምር","Transaction Type *":"የግብይት ዓይነት *","Amount (ETB) *":"መጠን (ብር) *","Category":"ምድብ","Transaction Date *":"የግብይት ቀን *","Payment Method":"የክፍያ ዘዴ","Select method":"የክፍያ ዘዴ ምረጥ","Cash":"በጥሬ ገንዘብ","Bank Transfer":"በባንክ ዝውውር","Mobile Money":"በሞባይል ገንዘብ","Other":"ሌላ","Related Client":"ተያያዥ ደንበኛ","Description *":"መግለጫ *","Save Transaction":"ግብይቱን አስቀምጥ","Transaction History":"የግብይት ታሪክ","Type":"ዓይነት","Method":"ዘዴ",
+"Files Management":"የፋይሎች አስተዳደር","Upload a file":"ፋይል ጫን","Choose file *":"ፋይል ምረጥ *","Folder / Client name (optional)":"የፎልደር / ደንበኛ ስም (አማራጭ)","Upload File":"ፋይል ጫን","Stored Files":"የተቀመጡ ፋይሎች","Refresh":"አድስ","Download":"አውርድ","Delete":"ሰርዝ",
+"Reports & Analytics":"ሪፖርቶችና ትንተና","Report period":"የሪፖርት ጊዜ","From":"ከ","To":"እስከ","Apply dates":"ቀኖቹን ተግብር","All time":"ሁሉም ጊዜ","Print report":"ሪፖርቱን አትም","Completed Projects":"የተጠናቀቁ ፕሮጀክቶች","Total Tasks":"ጠቅላላ ተግባራት","Published Content":"የታተሙ ይዘቶች","Net Balance (ETB)":"የተጣራ ቀሪ ሂሳብ (ብር)","Project status":"የፕሮጀክት ሁኔታ","Recent financial transactions":"የቅርብ ጊዜ የገንዘብ እንቅስቃሴዎች",
+"Team Management":"የቡድን አስተዳደር","Add Team Member":"የቡድን አባል ጨምር","Full Name *":"ሙሉ ስም *","Email":"ኢሜይል","Position / Role":"የሥራ ድርሻ","Add Member":"አባል ጨምር","Team Members":"የቡድን አባላት","Total Members: 0":"ጠቅላላ አባላት: 0","Action":"ተግባር","Team Member Permissions":"የቡድን አባላት ፈቃዶች","Select Team Member":"የቡድን አባል ምረጥ","Save Permissions":"ፈቃዶችን አስቀምጥ","Select member":"አባል ምረጥ",
+"No clients yet.":"እስካሁን ደንበኛ የለም።","No projects yet.":"እስካሁን ፕሮጀክት የለም።","No tasks yet.":"እስካሁን ተግባር የለም።","No content scheduled yet.":"እስካሁን የታቀደ ይዘት የለም።","No transactions yet.":"እስካሁን ግብይት የለም።","No files uploaded yet.":"እስካሁን ፋይል አልተጫነም።","Loading files...":"ፋይሎች በመጫን ላይ...","No team members yet.":"እስካሁን የቡድን አባል የለም።","Select a team member to manage permissions.":"ፈቃዶችን ለማስተካከል የቡድን አባል ይምረጡ።","Select a team member.":"የቡድን አባል ይምረጡ።","No permission types found.":"የፈቃድ ዓይነቶች አልተገኙም።","Permissions saved successfully!":"ፈቃዶች በተሳካ ሁኔታ ተቀምጠዋል!","Upload successful.":"ፋይሉ በተሳካ ሁኔታ ተጭኗል።","Activate":"አንቃ","Deactivate":"አቦዝን","Edit":"አስተካክል","No project data.":"የፕሮጀክት ዳታ የለም።","No transactions in this period.":"በዚህ ጊዜ ውስጥ ግብይት የለም።","Select project":"ፕሮጀክት ምረጥ","Select client":"ደንበኛ ምረጥ","Client":"ደንበኛ","Project":"ፕሮጀክት"
+},
+or:{
+"Dashboard":"Gabatee","Dashboard Overview":"Cuunfaa Gabatee","Welcome to your agency workspace.":"Gara bakka hojii dhaabbata keessaniitti baga nagaan dhuftan.",
+"Clients":"Maamiltoota","Projects & Tasks":"Pirojektootaa fi Hojii","Content Calendar":"Sagantaa Qabiyyee","Finance":"Maallaqa","Files":"Faayiloota","Reports":"Gabaasa","Team":"Garee","Logout":"Ba'i",
+"GINIR DIGITAL Admin Login":"Seensa Bulchaa GINIR DIGITAL","Email Address":"Teessoo Imeelii","Password":"Jecha Darbii","Sign In":"Seeni","Admin email":"Imeelii bulchaa",
+"Total Clients":"Maamiltoota Waliigalaa","Projects":"Pirojektoota","Income (ETB)":"Galii (ETB)","Expenses (ETB)":"Baasi (ETB)","Agency Information":"Odeeffannoo Dhaabbatichaa",
+"Add New Client":"Maamila Haaraa Dabali","Client Name *":"Maqaa Maamilaa *","Business Name":"Maqaa Daldalaa","Phone":"Bilbila","Service":"Tajaajila","Save Client":"Maamila Olkaa'i","Client List":"Tarree Maamiltootaa","Name":"Maqaa","Business":"Daldala",
+"Add Project":"Pirojektii Dabali","Project Name *":"Maqaa Pirojektii *","Client *":"Maamila *","Description":"Ibsa","Status":"Haala","Pending":"Eegaa Jira","In Progress":"Hojii Irra Jira","Completed":"Xumurameera","Save Project":"Pirojektii Olkaa'i","Add Task":"Hojii Dabali","Project *":"Pirojektii *","Task Title *":"Mata Duree Hojii *","Due Date":"Guyyaa Xumuraa","Save Task":"Hojii Olkaa'i","Project List":"Tarree Pirojektootaa","Task List":"Tarree Hojiiwwanii",
+"Content Title *":"Mata Duree Qabiyyee *","Platform":"Waltajjii","Publishing Date":"Guyyaa Maxxansaa","Planned":"Karoorfameera","Published":"Maxxanfameera","Add Content":"Qabiyyee Dabali","Scheduled Content":"Qabiyyee Karoorfame",
+"Total Income (ETB)":"Galii Waliigalaa (ETB)","Total Expenses (ETB)":"Baasi Waliigalaa (ETB)","Balance (ETB)":"Haftee (ETB)","Add Transaction":"Daldala Maallaqaa Dabali","Transaction Type *":"Gosa Daldalaa *","Amount (ETB) *":"Hamma (ETB) *","Category":"Ramaddii","Transaction Date *":"Guyyaa Daldalaa *","Payment Method":"Mala Kaffaltii","Select method":"Mala filadhu","Cash":"Maallaqa Callaa","Bank Transfer":"Geesituu Baankii","Mobile Money":"Maallaqa Bilbilaa","Other":"Kan Biraa","Related Client":"Maamila Walqabatu","Description *":"Ibsa *","Save Transaction":"Daldala Olkaa'i","Transaction History":"Seenaa Daldalaa","Type":"Gosa","Method":"Mala",
+"Files Management":"Bulchiinsa Faayilootaa","Upload a file":"Faayila Olkaa'i","Choose file *":"Faayila Filadhu *","Folder / Client name (optional)":"Maqaa Galmee / Maamilaa (filannoo)","Upload File":"Faayila Olkaa'i","Stored Files":"Faayiloota Olkaa'aman","Refresh":"Haaromsi","Download":"Buusi","Delete":"Haqi",
+"Reports & Analytics":"Gabaasa fi Xiinxala","Report period":"Yeroo Gabaasaa","From":"Irraa","To":"Hanga","Apply dates":"Guyyoota Hojii Irra Oolchi","All time":"Yeroo Hunda","Print report":"Gabaasa Maxxansi","Completed Projects":"Pirojektoota Xumuraman","Total Tasks":"Hojii Waliigalaa","Published Content":"Qabiyyee Maxxanfame","Net Balance (ETB)":"Haftee Qulqulluu (ETB)","Project status":"Haala Pirojektii","Recent financial transactions":"Daldala Maallaqaa Dhihoo",
+"Team Management":"Bulchiinsa Garee","Add Team Member":"Miseensa Garee Dabali","Full Name *":"Maqaa Guutuu *","Email":"Imeelii","Position / Role":"Gahee Hojii","Add Member":"Miseensa Dabali","Team Members":"Miseensota Garee","Total Members: 0":"Miseensota Waliigalaa: 0","Action":"Gocha","Team Member Permissions":"Hayyama Miseensota Garee","Select Team Member":"Miseensa Garee Filadhu","Save Permissions":"Hayyama Olkaa'i","Select member":"Miseensa filadhu",
+"No clients yet.":"Ammaaf maamiltoonni hin jiran.","No projects yet.":"Ammaaf pirojektoonni hin jiran.","No tasks yet.":"Ammaaf hojiiwwan hin jiran.","No content scheduled yet.":"Ammaaf qabiyyeen hin karoorfamne.","No transactions yet.":"Ammaaf daldalli hin jiru.","No files uploaded yet.":"Ammaaf faayilli hin olkaa'amne.","Loading files...":"Faayiloonni fe'amaa jiru...","No team members yet.":"Ammaaf miseensonni garee hin jiran.","Select a team member to manage permissions.":"Hayyama bulchuuf miseensa garee filadhu.","Select a team member.":"Miseensa garee filadhu.","No permission types found.":"Gosoonni hayyamaa hin argamne.","Permissions saved successfully!":"Hayyamoonni milkaa'inaan olkaa'amaniiru!","Upload successful.":"Faayilli milkaa'inaan olkaa'ameera.","Activate":"Hojii Irra Oolchi","Deactivate":"Hojii Dhabsiisi","Edit":"Gulaali","No project data.":"Daataan pirojektii hin jiru.","No transactions in this period.":"Yeroo kana keessatti daldalli hin jiru.","Select project":"Pirojektii filadhu","Select client":"Maamila filadhu","Client":"Maamila","Project":"Pirojektii"
 }
+};
+
+/* Keep original English text so switching languages never gets stuck in a prior translation. */
+const originalTextNodes=new WeakMap();
+const originalAttributes=new WeakMap();
+let activeLanguage='en';
+function translateElement(root=document.body){
+ const dict=translations[activeLanguage]||{};
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ let node;
+ while((node=walker.nextNode())){
+  if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
+  const original=originalTextNodes.get(node);
+  const trimmed=original.trim();
+  if(!trimmed)continue;
+  const translated=dict[trimmed]||trimmed;
+  node.nodeValue=original.replace(trimmed,translated);
+ }
+ root.querySelectorAll?.('[placeholder]').forEach(el=>{
+  if(!originalAttributes.has(el))originalAttributes.set(el,{});
+  const attrs=originalAttributes.get(el);
+  if(!('placeholder' in attrs))attrs.placeholder=el.getAttribute('placeholder');
+  const source=attrs.placeholder;
+  el.setAttribute('placeholder',dict[source]||source);
+ });
+ root.querySelectorAll?.('input[type="file"]').forEach(el=>{
+  /* Browser-controlled file chooser text is translated by the browser and cannot be set here. */
+ });
+}
+function setLanguage(lang){
+ activeLanguage=['en','am','or'].includes(lang)?lang:'en';
+ document.documentElement.lang=activeLanguage;
+ $('lang').value=activeLanguage;
+ try{localStorage.setItem('ginir_language',activeLanguage);}catch(e){}
+ translateElement();
+}
+$('lang').addEventListener('change',e=>setLanguage(e.target.value));
+const languageObserver=new MutationObserver(records=>{
+ for(const record of records){
+  record.addedNodes.forEach(node=>{
+   if(node.nodeType===Node.TEXT_NODE){
+    if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
+    const original=originalTextNodes.get(node),trimmed=original.trim(),dict=translations[activeLanguage]||{};
+    if(trimmed)node.nodeValue=original.replace(trimmed,dict[trimmed]||trimmed);
+   }else if(node.nodeType===Node.ELEMENT_NODE){
+    translateElement(node);
+   }
+  });
+ }
+});
+languageObserver.observe(document.body,{childList:true,subtree:true});
 $('financeDate').value=today();
+let savedLanguage='en';try{savedLanguage=localStorage.getItem('ginir_language')||'en';}catch(e){}
+setLanguage(savedLanguage);
 restoreSession().catch(e=>{$('error').textContent=e.message;});
 </script>
 </body>
