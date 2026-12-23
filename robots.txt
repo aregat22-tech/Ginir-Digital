@@ -1,1 +1,5 @@
 
+User-agent: *
+Allow: /
+
+Sitemap: https://aregat22-tech.github.io/Ginir-Digital/sitemap.xml
